@@ -1,7 +1,10 @@
-/** Short synthesised sounds, so there is nothing to download. */
+/** Short synthesised sounds, plus one recording: the family's own Fahhh. */
 import { store } from './dom.js';
 
 let ctx;
+let fahh = null; // the decoded recording
+let loading = false;
+const FAHH_SECONDS = 1.47; // used for the text when the sound is off or not loaded
 let enabled = store.get('sound') !== 'off';
 
 export const soundOn = () => enabled;
@@ -18,6 +21,28 @@ export function unlockSound() {
   if (!Ctx) return;
   ctx ??= new Ctx();
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  loadFahh();
+}
+
+async function loadFahh() {
+  if (fahh || loading) return;
+  loading = true;
+  try {
+    const data = await (await fetch('/sounds/fahh.mp3')).arrayBuffer();
+    fahh = await ctx.decodeAudioData(data);
+  } catch { /* tried again at the next touch */ }
+  loading = false;
+}
+
+/** Plays the recording if possible. Returns its length in seconds, for the text on screen. */
+export function playFahh() {
+  if (fahh && enabled && ctx.state === 'running' && !document.hidden) {
+    const source = ctx.createBufferSource();
+    source.buffer = fahh;
+    source.connect(ctx.destination);
+    source.start();
+  }
+  return fahh?.duration ?? FAHH_SECONDS;
 }
 
 function bell(freq, at = 0, length = 0.5, volume = 0.12) {

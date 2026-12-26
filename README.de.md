@@ -18,6 +18,8 @@ Bei Stich-Vorhersagespielen ist meist bei sechs Personen Schluss. Unsere Familie
 
 Keine Installation, kein Konto. Das Spiel gibt es auf Englisch, Französisch und Deutsch. Allein kann man gegen Bots üben.
 
+Der Host hat einen roten Knopf **Fahh**: Alle hören die Aufnahme der Familie und sehen sie in riesigen Buchstaben.
+
 ## Regeln
 
 - In Runde 1 bekommen alle eine Karte, in Runde 2 zwei Karten und so weiter.

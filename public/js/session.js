@@ -130,6 +130,10 @@ export class PracticeSession {
       this.events.message({ t: 'react', seat: 0, e: msg.e });
       return true;
     }
+    if (msg.t === 'fahh') {
+      this.events.message({ t: 'fahh' });
+      return true;
+    }
     const error = this.room.handle('me', msg, Date.now());
     if (error) this.events.message({ t: 'error', code: error });
     if (msg.t === 'leave') {

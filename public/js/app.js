@@ -6,7 +6,7 @@ import { LANGUAGES, lang, setLang, t } from './i18n.js';
 import { OnlineSession, PracticeSession, createRoom } from './session.js';
 import { Table, dialFace } from './table.js';
 import { cardEl } from './art.js';
-import { play as sound, setSound, soundOn, unlockSound } from './sound.js';
+import { play as sound, playFahh, setSound, soundOn, unlockSound } from './sound.js';
 import qrcode from './qrcode.js';
 
 const app = document.getElementById('app');
@@ -132,6 +132,7 @@ const events = {
   message(msg) {
     if (msg.t === 'state') show(msg);
     else if (msg.t === 'react') table?.react(msg.seat, msg.e);
+    else if (msg.t === 'fahh') showFahh();
     else if (msg.t === 'choose') showSeats(msg.seats);
     else if (msg.t === 'error') {
       if (['noRoom', 'full', 'started'].includes(msg.code)) {
@@ -213,7 +214,7 @@ function show(v) {
     return;
   }
   if (!table) {
-    table = new Table({ send, scores: () => showScores(), menu: showMenu, askBot, order: showOrder });
+    table = new Table({ send, scores: () => showScores(), menu: showMenu, askBot, order: showOrder, fahh });
     app.replaceChildren(table.root);
   }
   table.update(v);
@@ -399,7 +400,9 @@ function showScores() {
   let next = null;
   if (between) next = isHost ? h('button', { class: 'primary', onclick: () => send({ t: 'next' }) }, t('next', { r: view.round + 1 })) : h('p', { class: 'hint' }, t('waitNext', { name: hostName }));
   if (over) next = isHost ? h('button', { class: 'primary', onclick: () => send({ t: 'again' }) }, t('again')) : h('p', { class: 'hint' }, t('waitAgain', { name: hostName }));
-  const d = dialog(`scores${over ? ' over' : ''}`, title, view.history.length ? tabs : h('p', { class: 'hint' }, t('noScores')), holder, ...(next ? [h('div', { class: 'foot' }, next)] : []));
+  const host = isHost ? h('button', { class: 'pill fahhbtn', onclick: fahh }, 'Fahh') : null;
+  const d = dialog(`scores${over ? ' over' : ''}${isHost ? ' withfahh' : ''}`, title, view.history.length ? tabs : h('p', { class: 'hint' }, t('noScores')), holder, ...(next ? [h('div', { class: 'foot' }, next)] : []));
+  if (host) d.append(host);
   d.refresh = draw;
 }
 
@@ -475,6 +478,32 @@ function askLeave() {
   dialog('small', t('leave'), h('p', {}, t(view.phase === 'lobby' ? 'leaveLobby' : 'leaveSure')),
     h('button', { class: 'danger', onclick: () => { closeDialogs(); send({ t: 'leave' }); } }, t('leave')),
     h('button', { class: 'link', onclick: closeDialogs }, t('stay')));
+}
+
+const FAHH_PAUSE_MS = 2600; // the server ignores faster repeats
+let fahhAt = 0;
+function fahh() {
+  if (Date.now() - fahhAt < FAHH_PAUSE_MS || !send({ t: 'fahh' })) return;
+  fahhAt = Date.now();
+  document.querySelectorAll('.fahhbtn').forEach((b) => {
+    b.disabled = true;
+    setTimeout(() => { b.disabled = false; }, FAHH_PAUSE_MS);
+  });
+}
+
+/** Huge letters over everything, for exactly as long as the sound lasts. */
+function showFahh() {
+  const seconds = playFahh();
+  document.querySelector('.fahh')?.remove();
+  const line = (text, from) => h('div', {}, Array.from(text).map((c, i) => {
+    const letter = h('span', {}, c);
+    letter.style.animationDelay = `${(from + i) * seconds * 0.035}s`;
+    return letter;
+  }));
+  const el = h('div', { class: 'fahh', role: 'status', 'aria-label': 'Fahhh!!!!' }, h('div', { class: 'word' }, line('FAHHH', 0), line('!!!!', 5)));
+  el.style.setProperty('--time', `${seconds}s`);
+  (document.querySelector('dialog[open]') ?? document.body).append(el);
+  setTimeout(() => el.remove(), seconds * 1000);
 }
 
 function celebrate() {

@@ -31,9 +31,9 @@ phone ── WebSocket ──┘        │                          └── R
 
 ## Messages
 
-From the phone: `join`, `claim`, `settings`, `start`, `trump`, `bid`, `play`, `next`, `again`, `bot`, `back`, `kick`, `leave`, `react`.
+From the phone: `join`, `claim`, `settings`, `start`, `trump`, `bid`, `play`, `next`, `again`, `bot`, `back`, `kick`, `leave`, `react`, `fahh` (host only).
 
-From the server: `state` (your view), `choose` (seats you may take over), `react`, `error`.
+From the server: `state` (your view), `choose` (seats you may take over), `react`, `fahh`, `error`.
 
 ## Known limits
 

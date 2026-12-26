@@ -17,7 +17,7 @@ const names = (list) => (list.length > 3
   : list.join(', '));
 
 export class Table {
-  /** `actions`: send(msg), scores(), menu(), askBot(seat), order() */
+  /** `actions`: send(msg), scores(), menu(), askBot(seat), order(), fahh() */
   constructor(actions) {
     this.actions = actions;
     this.view = null;
@@ -29,6 +29,7 @@ export class Table {
     this.angle = null;
 
     this.roundLabel = h('span', { class: 'round' });
+    this.fahhBtn = h('button', { class: 'pill fahhbtn', onclick: () => actions.fahh() }, 'Fahh');
     this.scoreBtn = h('button', { class: 'pill', onclick: () => actions.scores() });
     this.menuBtn = h('button', { class: 'pill square', onclick: () => actions.menu() }, svg('svg', { viewBox: '0 0 24 24', class: 'icon' }, svg('path', { d: 'M3 5h18v2.6H3zM3 10.7h18v2.6H3zM3 16.4h18V19H3z' })));
     this.needle = h('div', { class: 'needle' });
@@ -46,7 +47,7 @@ export class Table {
     this.hand = h('div', { class: 'hand' });
     this.upright = h('div', { class: 'upright' });
     this.root = h('main', { class: 'table' },
-      h('header', { class: 'bar' }, this.menuBtn, this.roundLabel, this.scoreBtn),
+      h('header', { class: 'bar' }, this.menuBtn, this.roundLabel, this.fahhBtn, this.scoreBtn),
       this.felt, this.me, this.hand, this.upright);
 
     this.hand.addEventListener('pointerdown', (e) => this.handDown(e));
@@ -71,6 +72,7 @@ export class Table {
     if (newRound) this.bidPick = null;
 
     this.roundLabel.textContent = t('roundOf', { r: v.round, n: v.settings.rounds });
+    this.fahhBtn.hidden = v.host !== v.you; // the host's privilege
     this.upright.textContent = t('upright');
     this.scoreBtn.textContent = t('scores');
     this.menuBtn.setAttribute('aria-label', t('menu'));

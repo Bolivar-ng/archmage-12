@@ -18,6 +18,8 @@ Trick-prediction card games usually stop at six players. Our family is bigger th
 
 Nothing to install, no account. The game speaks English, French and German. You can also practise alone against bots.
 
+The host has a red **Fahh** button: everybody hears the family's own recording and sees it in huge letters.
+
 ## Rules
 
 - In round 1 everyone gets one card, in round 2 two cards, and so on.

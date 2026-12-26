@@ -259,6 +259,27 @@ td { padding: 3.5px 4px; text-align: center; border-top: 1px solid #ffffff1c; }
 .toast { position: fixed; z-index: 60; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: 90vw; padding: 11px 18px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 600; text-align: center; }
 .offline { position: fixed; z-index: 50; left: 0; right: 0; top: 0; padding: max(9px, env(safe-area-inset-top)) 12px 9px; background: #b42843; color: #fff; font-weight: 600; text-align: center; }
 
+.fahhbtn { background: #d0304c; border-color: #d0304c; color: #fff; font-weight: 800; padding: 4px 11px; }
+.withfahh h2 { padding-right: 128px; }
+dialog > .fahhbtn { position: absolute; right: 62px; top: 11px; }
+.fahh {
+  --time: 1.47s; position: fixed; inset: 0; z-index: 70; display: grid; place-content: center; pointer-events: none;
+  font-size: min(25vw, 210px); font-weight: 900; line-height: .92; letter-spacing: -.02em; color: #ffdf4d;
+  -webkit-text-stroke: .045em #7d0f22; paint-order: stroke fill; text-shadow: 0 .05em 0 #7d0f22, 0 .09em .12em #0009;
+  box-shadow: inset 0 0 90px 22px #e0243f; animation: fahh-edge var(--time) ease-out both;
+}
+.fahh .word { text-align: center; animation: fahh var(--time) ease-in-out both; }
+@keyframes fahh-edge { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.fahh span { display: inline-block; animation: fahh-letter .22s cubic-bezier(.2,1.7,.4,1) backwards; }
+@keyframes fahh {
+  0% { transform: scale(.8) rotate(-7deg); }
+  18%, 34%, 50% { transform: scale(1.03) rotate(-5deg); }
+  26%, 42%, 58% { transform: scale(1.06) rotate(-9deg); }
+  80% { transform: scale(1.09) rotate(-7deg); }
+  100% { transform: scale(1.22) rotate(-7deg); }
+}
+@keyframes fahh-letter { from { opacity: 0; transform: scale(2.6); } }
+
 @media (min-width: 700px) {
   .seat .name { font-size: 14px; }
   .seat .avatar { font-size: 32px; }
@@ -279,6 +300,7 @@ td { padding: 3.5px 4px; text-align: center; border-top: 1px solid #ffffff1c; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
+  .fahh, .fahh .word, .fahh span { animation: none !important; }
   .emote { animation-duration: 2.2s !important; }
   .active.seat, .active.me { box-shadow: 0 0 14px 3px #e9bd5ccc; }
 }
