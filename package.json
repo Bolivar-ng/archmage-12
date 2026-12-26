@@ -1,0 +1,21 @@
+{
+  "name": "archmage-12",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online trick-taking card game for 8 to 12 players on their phones",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "test:online": "node test/online.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0",
+    "ws": "8.23.4"
+  }
+}

@@ -1,0 +1,70 @@
+# Archmage 12
+
+An online card game for **8 to 12 players**, each on their own phone. Guess exactly how many tricks you will win, then try to be right.
+
+*[Deutsche Version](README.de.md)*
+
+![Start screen, bidding, playing a card and scores](docs/screens.png)
+
+## Why
+
+Trick-prediction card games usually stop at six players. Our family is bigger than that, and we wanted to play together on New Year's Eve. So this version has a larger deck, eight suits and a table made for twelve people on a small screen.
+
+## Play
+
+1. Open the link, enter your name, choose **Create a table**.
+2. Send the invite link, or let the others scan the QR code.
+3. Choose the number of players and rounds, then **Start the game**. Bots fill empty seats.
+
+Nothing to install, no account. The game speaks English, French and German. You can also practise alone against bots.
+
+## Rules
+
+- In round 1 everyone gets one card, in round 2 two cards, and so on.
+- **Bids are simultaneous and secret.** They are revealed together when the last player has bid.
+- Follow the suit that was led if you can. The highest card of that suit wins (A is lowest, K highest); trump beats it. No suit is stronger than another.
+- **Wizard (blue W):** always wins (the first one played, if there are several). **Fool:** always loses. Both may be played at any time.
+- **Trump** is the suit of the card turned up after dealing. Fool: no trump. Wizard: the dealer chooses. No card left: no trump.
+- **Points:** exact bid, 20 + 10 per trick. Otherwise, −10 per trick of difference.
+- There is no turn timer. The table waits for everyone.
+
+| Players | Suits (A–K) | Wizards | Fools | Cards | Most rounds |
+|---|---|---|---|---|---|
+| 8 | 6 | 6 | 6 | 90 | 11 |
+| 9 | 7 | 7 | 7 | 105 | 11 |
+| 10 | 7 | 7 | 7 | 105 | 10 |
+| 11–12 | 8 | 8 | 8 | 120 | 10 |
+
+Optional for 11–12 players: two trump suits. The higher number wins; with equal numbers, the card played first.
+
+## Run and deploy
+
+You need [Node.js](https://nodejs.org) 22 or later and a free [Cloudflare](https://dash.cloudflare.com/sign-up) account.
+
+```sh
+npm install
+npm run dev        # local game on http://localhost:8787
+npm test           # rules and table tests
+npx wrangler login # once
+npm run deploy     # prints the public link
+```
+
+A new deployment interrupts running games for a moment. Phones reconnect by themselves, but avoid deploying during a party.
+
+## How it works
+
+One Cloudflare Worker serves the page and the game. Each table is a Durable Object, which is the only place where that game is decided. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+- Phones only receive what their player may see: no other hands, no hidden bids.
+- The state is saved after every action, so a closed browser can come back to the same hand.
+- Plain JavaScript modules, no framework and no build step.
+
+## Made by a human and an AI
+
+**Bolivar Nouaze Nguegoh** had the idea, set the rules and the look of the table, made the product decisions and runs the project. **Claude** (Anthropic) proposed the architecture, wrote the code, tests and documentation from that brief.
+
+## Licence
+
+[MIT](LICENSE). The fonts Outfit and Grenze Gotisch are under the SIL Open Font License 1.1. The QR code generator is by Kazuhiko Arase (MIT).
+
+Archmage 12 is an independent, non-commercial family project with its own name and artwork. It is not affiliated with any publisher of similar card games.
