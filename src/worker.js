@@ -15,7 +15,6 @@ const CODE_LENGTH = 4;
 const KEEP_IDLE_MS = 24 * 60 * 60 * 1000;
 const MAX_MESSAGE = 1024;
 const MAX_SOCKETS = 40;
-const FAHH_EVERY_MS = 2500;
 const TOKEN = /^[\w-]{16,64}$/;
 
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -128,12 +127,12 @@ export class RoomObject extends DurableObject {
     }
 
     if (msg.t === 'fahh') {
-      // Only the host may do this, and not faster than the sound can play.
-      const seat = this.room.seatOf(id);
-      if (seat < 0 || seat !== this.room.hostSeat() || now - (this.fahhAt ?? 0) < FAHH_EVERY_MS) return;
-      this.fahhAt = now;
+      const { seat, wait } = this.room.fahh(id, now);
+      if (wait) this.send(ws, { t: 'fahhWait', ms: wait });
+      if (seat === undefined) return;
+      await this.save();
       for (const other of this.ctx.getWebSockets()) {
-        if (other.deserializeAttachment()?.id) this.send(other, { t: 'fahh' });
+        if (other.deserializeAttachment()?.id) this.send(other, { t: 'fahh', seat });
       }
       return;
     }

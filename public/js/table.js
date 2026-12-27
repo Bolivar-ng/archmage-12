@@ -72,7 +72,6 @@ export class Table {
     if (newRound) this.bidPick = null;
 
     this.roundLabel.textContent = t('roundOf', { r: v.round, n: v.settings.rounds });
-    this.fahhBtn.hidden = v.host !== v.you; // the host's privilege
     this.upright.textContent = t('upright');
     this.scoreBtn.textContent = t('scores');
     this.menuBtn.setAttribute('aria-label', t('menu'));
@@ -214,18 +213,55 @@ export class Table {
     ], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
 
+  /** The trick flies to its winner, each card with a golden tail. */
   collect(el, winner) {
     const p = this.spots?.[winner];
     if (!p || calm()) {
       el.remove();
       return;
     }
-    const y = winner === this.view.you ? p.cy + 60 : p.sy;
-    el.style.zIndex = 1;
-    const a = el.animate([{}, { left: `${p.sx}px`, top: `${y}px`, transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }],
-      { duration: 420, easing: 'ease-in', fill: 'forwards' });
-    a.onfinish = () => el.remove();
-    a.oncancel = () => el.remove();
+    const x = parseFloat(el.style.left);
+    const y = parseFloat(el.style.top);
+    const dx = p.sx - x;
+    const dy = (winner === this.view.you ? p.cy + 60 : p.sy) - y;
+    const length = Math.hypot(dx, dy);
+    const timing = { duration: 560, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' };
+    if (length > 40) {
+      const tail = h('i', { class: 'tail' });
+      tail.style.left = el.style.left;
+      tail.style.top = el.style.top;
+      tail.style.width = `${Math.min(150, length * 0.7)}px`;
+      const turn = `rotate(${Math.atan2(dy, dx)}rad)`;
+      this.felt.append(tail);
+      // Same list of functions in every step, otherwise the browser jumps instead of gliding.
+      const at = (part, size) => `translate(${dx * part}px,${dy * part}px) ${turn} scaleX(${size}) translateX(-100%)`;
+      tail.animate([
+        { transform: at(0, 0.05), opacity: 0 },
+        { transform: at(0.3, 0.7), opacity: 1, offset: 0.3 },
+        { transform: at(0.75, 1), opacity: 1, offset: 0.75 },
+        { transform: at(1, 0.4), opacity: 0 },
+      ], timing).finished.catch(() => {}).then(() => tail.remove());
+    }
+    el.classList.remove('beaten');
+    el.style.zIndex = 4;
+    el.animate([
+      { transform: 'translate(-50%,-50%)', opacity: 1 },
+      { opacity: 1, offset: 0.8 },
+      { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 },
+    ], timing).finished.catch(() => {}).then(() => el.remove());
+    this.catchTrick(winner);
+  }
+
+  /** The winner's place lights up when the cards arrive. */
+  catchTrick(winner) {
+    if (this.catching) return;
+    this.catching = true;
+    const place = this.seatEls[winner]?.el ?? this.me;
+    place.animate([
+      { boxShadow: '0 0 0 0 #ffd76a00' },
+      { boxShadow: '0 0 26px 9px #ffd76a', offset: 0.35 },
+      { boxShadow: '0 0 0 0 #ffd76a00' },
+    ], { duration: 700, delay: 430 }).finished.catch(() => {}).then(() => { this.catching = false; });
   }
 
   updatePanel(v) {

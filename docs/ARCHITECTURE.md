@@ -12,6 +12,7 @@ phone ── WebSocket ──┘        │                          └── R
 | `public/shared/engine.js` | Pure rules: deck, legal cards, trick winner, score |
 | `public/shared/bot.js` | Bot decisions, using only what a player could see |
 | `public/shared/room.js` | Lobby, rounds, turns, reconnection, and what each player may see |
+| `public/shared/awards.js` | Nicknames at the end of the game |
 | `src/worker.js` | Room codes, WebSockets, saving, alarms |
 | `public/js/session.js` | Online connection; practice mode runs `Room` in the browser |
 | `public/js/table.js` | The playing table |
@@ -31,9 +32,9 @@ phone ── WebSocket ──┘        │                          └── R
 
 ## Messages
 
-From the phone: `join`, `claim`, `settings`, `start`, `trump`, `bid`, `play`, `next`, `again`, `bot`, `back`, `kick`, `leave`, `react`, `fahh` (host only).
+From the phone: `join`, `claim`, `settings`, `start`, `trump`, `bid`, `play`, `next`, `again`, `bot`, `back`, `kick`, `leave`, `react`, `fahh`, `fahhAll` (host only).
 
-From the server: `state` (your view), `choose` (seats you may take over), `react`, `fahh`, `error`.
+From the server: `state` (your view), `choose` (seats you may take over), `react`, `fahh`, `fahhWait`, `error`.
 
 ## Known limits
 

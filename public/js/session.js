@@ -131,7 +131,8 @@ export class PracticeSession {
       return true;
     }
     if (msg.t === 'fahh') {
-      this.events.message({ t: 'fahh' });
+      const { seat, wait } = this.room.fahh('me', Date.now());
+      this.events.message(wait ? { t: 'fahhWait', ms: wait } : { t: 'fahh', seat });
       return true;
     }
     const error = this.room.handle('me', msg, Date.now());

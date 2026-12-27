@@ -1,5 +1,6 @@
 /** Screens: start, lobby, table. Dialogs: scores, menu, rules. */
-import { AVATARS, cleanName } from '../shared/room.js';
+import { AVATARS, FAHH_WAIT, cleanName } from '../shared/room.js';
+import { awards } from '../shared/awards.js';
 import { foolCard, mageCard, maxRounds, numberCard, RANK_LABELS, SUITS } from '../shared/engine.js';
 import { h, store, toast, calm } from './dom.js';
 import { LANGUAGES, lang, setLang, t } from './i18n.js';
@@ -132,7 +133,8 @@ const events = {
   message(msg) {
     if (msg.t === 'state') show(msg);
     else if (msg.t === 'react') table?.react(msg.seat, msg.e);
-    else if (msg.t === 'fahh') showFahh();
+    else if (msg.t === 'fahh') showFahh(msg.seat);
+    else if (msg.t === 'fahhWait') fahhPause(msg.ms, view?.host !== view?.you);
     else if (msg.t === 'choose') showSeats(msg.seats);
     else if (msg.t === 'error') {
       if (['noRoom', 'full', 'started'].includes(msg.code)) {
@@ -179,6 +181,8 @@ function practice() {
 }
 
 function stop() {
+  fahhReady = 0;
+  fahhOwn = 0;
   session?.close();
   session = null;
   table?.destroy();
@@ -218,6 +222,7 @@ function show(v) {
     app.replaceChildren(table.root);
   }
   table.update(v);
+  updateFahh();
   document.title = v.phase === 'playing' && v.turn === v.you ? `● ${t('yourTurn')}` : 'Archmage 12';
 
   const ended = ['roundEnd', 'gameOver'].includes(v.phase);
@@ -357,7 +362,8 @@ function scoreTable(v) {
     h('thead', {}, h('tr', {}, h('th', {}), h('th', { class: 'l' }, t('players')), h('th', {}, t('bidTricks')), h('th', {}, t('thisRound')), h('th', {}, t('total')))),
     h('tbody', {}, ranking(v).map((p) => {
       const r = last?.[p.seat];
-      return h('tr', { class: p.seat === v.you ? 'mine' : '' },
+      const lost = v.phase === 'gameOver' && p.rank > 1 && p.score === Math.min(...v.seats.map((q) => q.score));
+      return h('tr', { class: `${p.seat === v.you ? 'mine' : ''}${lost ? ' lost' : ''}` },
         h('td', { class: 'rank' }, String(p.rank)),
         h('td', { class: 'l' }, h('span', { class: 'who' }, h('span', { class: 'emoji' }, p.avatar), h('span', { class: 'name' }, p.name))),
         h('td', {}, r ? `${r.tricks}/${r.bid}` : '–'),
@@ -376,8 +382,33 @@ function historyTable(v) {
 
 function winnerText(v) {
   const top = ranking(v).filter((p) => p.rank === 1);
-  if (top.length > 1) return t('winners', { names: top.map((p) => p.name).join(', ') });
+  if (top.length > 1) {
+    const list = top.map((p) => p.name);
+    return t('winners', { names: list.length > 3 ? t('more', { names: list.slice(0, 2).join(', '), n: list.length - 2 }) : list.join(', ') });
+  }
   return top[0].seat === v.you ? t('youWinGame') : t('winner', { name: top[0].name });
+}
+
+/** The three best on their steps, second place on the left as usual. */
+function podium(v, order) {
+  const step = (p) => h('div', { class: `step place${p.rank}` },
+    h('span', { class: 'face3' }, p.avatar),
+    h('strong', {}, p.name),
+    p.rank === 1 && h('em', {}, t('alias', { name: t('seer') })),
+    h('div', { class: 'block' }, h('b', {}, String(p.rank)), h('span', {}, number(p.score))));
+  return h('div', { class: 'podium' }, [order[1], order[0], order[2]].map(step));
+}
+
+/** Nicknames below the podium; last place stands out in red. */
+function nicknames(v) {
+  const { king, dreamer, lion } = awards(v.history, v.seats.map((p) => p.score));
+  const row = (seat, title, why, extra = '') => h('li', { class: extra },
+    h('span', { class: 'emoji' }, v.seats[seat].avatar),
+    h('div', {}, h('strong', {}, v.seats[seat].name), ' ', h('em', {}, t('alias', { name: title })), h('small', {}, why)));
+  return h('ul', { class: 'nicknames' },
+    king && row(king.seat, t('king'), t('kingWhy', { n: king.value, r: king.round })),
+    dreamer && row(dreamer.seat, t('dreamer'), t('dreamerWhy', { n: dreamer.value })),
+    lion.map((seat) => row(seat, t('lion'), t('lionWhy', { n: number(v.seats[seat].score) }), 'lion')));
 }
 
 function showScores() {
@@ -385,6 +416,7 @@ function showScores() {
   const between = view.phase === 'roundEnd';
   const title = over ? winnerText(view) : between ? t('roundDone', { r: view.round }) : t('scores');
   const holder = h('div', {});
+  const finale = over ? [podium(view, ranking(view)), nicknames(view)] : [];
   let all = false;
   const tabs = h('div', { class: 'tabs' }, ['thisRound', 'allRounds'].map((key, i) => h('button', {
     'aria-pressed': String(i === 0), onclick: (e) => {
@@ -400,9 +432,9 @@ function showScores() {
   let next = null;
   if (between) next = isHost ? h('button', { class: 'primary', onclick: () => send({ t: 'next' }) }, t('next', { r: view.round + 1 })) : h('p', { class: 'hint' }, t('waitNext', { name: hostName }));
   if (over) next = isHost ? h('button', { class: 'primary', onclick: () => send({ t: 'again' }) }, t('again')) : h('p', { class: 'hint' }, t('waitAgain', { name: hostName }));
-  const host = isHost ? h('button', { class: 'pill fahhbtn', onclick: fahh }, 'Fahh') : null;
-  const d = dialog(`scores${over ? ' over' : ''}${isHost ? ' withfahh' : ''}`, title, view.history.length ? tabs : h('p', { class: 'hint' }, t('noScores')), holder, ...(next ? [h('div', { class: 'foot' }, next)] : []));
-  if (host) d.append(host);
+  const d = dialog(`scores${over ? ' over' : ''} withfahh`, title, ...finale, view.history.length ? tabs : h('p', { class: 'hint' }, t('noScores')), holder, ...(next ? [h('div', { class: 'foot' }, next)] : []));
+  d.append(h('button', { class: 'pill fahhbtn', onclick: fahh }, 'Fahh'));
+  updateFahh();
   d.refresh = draw;
 }
 
@@ -461,6 +493,8 @@ function showMenu() {
   dialog('menu', t('menu'),
     h('div', { class: 'setting' }, h('strong', {}, t('language')), h('div', { class: 'langs' }, langButtons(redraw))),
     h('label', { class: 'setting' }, h('strong', {}, t('sound')), checkbox(soundOn(), false, (on) => { setSound(on); unlockSound(); })),
+    !session.practice && view.host === view.you && h('label', { class: 'setting' }, h('div', {}, h('strong', {}, t('fahhAll')), h('small', {}, t('fahhAllHint', { s: FAHH_WAIT.guest / 1000 }))),
+      checkbox(view.settings.fahhAll !== false, false, (on) => send({ t: 'fahhAll', on }))),
     h('button', { onclick: showOrder }, t('order')),
     h('button', { onclick: showRules }, t('rules')),
     playing && !session.practice && h('button', { onclick: invite }, t('invite')),
@@ -481,19 +515,35 @@ function askLeave() {
     h('button', { class: 'link', onclick: closeDialogs }, t('stay')));
 }
 
-const FAHH_PAUSE_MS = 2600; // the server ignores faster repeats
-let fahhAt = 0;
-function fahh() {
-  if (Date.now() - fahhAt < FAHH_PAUSE_MS || !send({ t: 'fahh' })) return;
-  fahhAt = Date.now();
-  document.querySelectorAll('.fahhbtn').forEach((b) => {
-    b.disabled = true;
-    setTimeout(() => { b.disabled = false; }, FAHH_PAUSE_MS);
-  });
+let fahhReady = 0; // when this phone may ask again
+let fahhOwn = 0; // end of the player's own waiting time, shown as a countdown
+let fahhTimer;
+
+const fahh = () => { if (Date.now() >= fahhReady) send({ t: 'fahh' }); };
+
+function fahhPause(ms, own = false) {
+  if (own) fahhOwn = Date.now() + ms;
+  fahhReady = Math.max(fahhReady, Date.now() + ms);
+  updateFahh();
+}
+
+/** Shows the button to those who may use it, with the seconds left while they have to wait. */
+function updateFahh() {
+  clearTimeout(fahhTimer);
+  if (!view) return;
+  const left = fahhReady - Date.now();
+  for (const b of document.querySelectorAll('.fahhbtn')) {
+    b.hidden = view.host !== view.you && view.settings.fahhAll === false;
+    b.disabled = left > 0;
+    b.textContent = Date.now() < fahhOwn ? `${Math.ceil((fahhOwn - Date.now()) / 1000)} s` : 'Fahh';
+  }
+  if (left > 0) fahhTimer = setTimeout(updateFahh, Math.min(left, 250));
 }
 
 /** Huge letters over everything, for exactly as long as the sound lasts. */
-function showFahh() {
+function showFahh(seat) {
+  if (seat === view?.you && seat !== view.host) fahhPause(FAHH_WAIT.guest, true);
+  else fahhPause(FAHH_WAIT.table);
   const seconds = playFahh();
   document.querySelector('.fahh')?.remove();
   const line = (text, from) => h('div', {}, Array.from(text).map((c, i) => {
@@ -501,7 +551,7 @@ function showFahh() {
     letter.style.animationDelay = `${(from + i) * seconds * 0.035}s`;
     return letter;
   }));
-  const el = h('div', { class: 'fahh', role: 'status', 'aria-label': 'Fahhh!!!!' }, h('div', { class: 'word' }, line('FAHHH', 0), line('!!!!', 5)));
+  const el = h('div', { class: 'fahh', role: 'status', 'aria-label': 'Fahhh!!!!' }, h('div', { class: 'word' }, line('FAHHH', 0), line('!!!!', 5), h('div', { class: 'by' }, view?.seats[seat]?.name ?? '')));
   el.style.setProperty('--time', `${seconds}s`);
   (document.querySelector('dialog[open]') ?? document.body).append(el);
   setTimeout(() => el.remove(), seconds * 1000);

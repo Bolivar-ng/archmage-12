@@ -18,6 +18,9 @@ const BOT_NAMES = ['Merlin', 'Circe', 'Nyx', 'Orion', 'Morgana', 'Zephyr', 'Lyra
 
 export const DELAY = { trump: 1400, bid: 450, reveal: 3600, play: 900, trick: 2600 };
 
+/** Waiting time between two Fahhs: for the whole table (the sound must end), and for one guest. */
+export const FAHH_WAIT = { table: 2500, guest: 5000 };
+
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
 export function cleanName(name) {
@@ -37,7 +40,7 @@ export class Room {
   static create(code) {
     return {
       v: 1, code, phase: 'lobby', nextAt: null, host: null, seats: [],
-      settings: { players: 8, rounds: 6, doubleTrump: false },
+      settings: { players: 8, rounds: 6, doubleTrump: false, fahhAll: true },
     };
   }
 
@@ -160,6 +163,10 @@ export class Room {
       case 'back':
         s.seats[seat].bot = false;
         return null;
+      case 'fahhAll': // the host can silence the guests at any time
+        if (!isHost) return 'host';
+        s.settings.fahhAll = msg.on === true;
+        return null;
       case 'kick':
         if (!isHost) return 'host';
         if (s.phase !== 'lobby' || !isInt(msg.seat, 0, s.seats.length - 1) || msg.seat === seat) return 'invalid';
@@ -167,6 +174,24 @@ export class Room {
         return null;
       default: return 'invalid';
     }
+  }
+
+  /** Asks for a Fahh. Returns { seat } if it may sound, otherwise { wait } in ms or { error }. */
+  fahh(id, now) {
+    const s = this.state;
+    const seat = this.seatOf(id);
+    if (seat < 0) return { error: 'seat' };
+    const isHost = seat === this.hostSeat();
+    if (!isHost && s.settings.fahhAll === false) return { error: 'host' };
+    const p = s.seats[seat];
+    const wait = Math.max(
+      (s.fahhAt ?? -Infinity) + FAHH_WAIT.table - now,
+      isHost ? 0 : (p.fahhAt ?? -Infinity) + FAHH_WAIT.guest - now,
+    );
+    if (wait > 0) return { wait };
+    s.fahhAt = now;
+    p.fahhAt = now;
+    return { seat };
   }
 
   settings(msg) {

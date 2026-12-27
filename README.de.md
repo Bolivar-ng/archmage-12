@@ -18,7 +18,9 @@ Bei Stich-Vorhersagespielen ist meist bei sechs Personen Schluss. Unsere Familie
 
 Keine Installation, kein Konto. Das Spiel gibt es auf Englisch, Französisch und Deutsch. Allein kann man gegen Bots üben.
 
-Der Host hat einen roten Knopf **Fahh**: Alle hören die Aufnahme der Familie und sehen sie in riesigen Buchstaben.
+Alle haben einen roten Knopf **Fahh**: Der ganze Tisch hört die Aufnahme der Familie und sieht sie in riesigen Buchstaben, mit dem Namen der schuldigen Person. Gäste warten 5 Sekunden dazwischen. Der Host kann den Knopf im Menü für die anderen abschalten.
+
+Am Ende gibt es ein Podium und Spitznamen: Platz eins ist **das Orakel**, die beste einzelne Runde macht **den König des Fahh**, wer am meisten zu viel ansagt, ist **der Träumer**, und der letzte Platz ist **der Rare Lion**.
 
 ## Regeln
 

@@ -18,7 +18,9 @@ Trick-prediction card games usually stop at six players. Our family is bigger th
 
 Nothing to install, no account. The game speaks English, French and German. You can also practise alone against bots.
 
-The host has a red **Fahh** button: everybody hears the family's own recording and sees it in huge letters.
+Everyone has a red **Fahh** button: the whole table hears the family's own recording and sees it in huge letters, with the name of the culprit. Guests wait 5 seconds between two. The host can keep it to themselves in the menu.
+
+At the end there is a podium, and nicknames: the winner is **the Seer**, the best single round makes **the King of Fahh**, the most over-optimistic player is **the Dreamer**, and last place is **the Rare Lion**.
 
 ## Rules
 

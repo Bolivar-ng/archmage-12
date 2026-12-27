@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Room, cleanName } from '../public/shared/room.js';
+import { awards } from '../public/shared/awards.js';
 import { deckSize, isMage, legalCards, maxRounds, scoreRound } from '../public/shared/engine.js';
 
 /** Reproducible random numbers (mulberry32). */
@@ -181,6 +182,43 @@ test('table grows when more people join, twelve is the limit', () => {
   assert.equal(new Set(room.state.seats.map((p) => p.name)).size, 12);
   assert.equal(new Set(room.state.seats.map((p) => p.avatar)).size, 12);
   assert.equal(room.join('h12', 'X', null, 0), 'full');
+});
+
+test('Fahh: guests wait longer, the host can switch the guests off', () => {
+  const { room } = table({ humans: 3 });
+  room.handle('human-0', { t: 'start' }, 0);
+  assert.deepEqual(room.fahh('human-1', 1000), { seat: 1 });
+  assert.deepEqual(room.fahh('human-0', 2000), { wait: 1500 }, 'never two sounds at once');
+  assert.deepEqual(room.fahh('human-0', 3500), { seat: 0 });
+  assert.deepEqual(room.fahh('human-1', 5900), { wait: 100 }, 'five seconds for a guest');
+  assert.deepEqual(room.fahh('human-0', 6000), { seat: 0 }, 'short wait for the host');
+  assert.deepEqual(room.fahh('human-2', 8500), { seat: 2 });
+  assert.deepEqual(room.fahh('human-2', 11000), { wait: 2500 });
+  assert.deepEqual(room.fahh('human-1', 11000), { seat: 1 });
+  assert.equal(room.handle('human-1', { t: 'fahhAll', on: false }, 0), 'host');
+  assert.equal(room.handle('human-0', { t: 'fahhAll', on: false }, 0), null);
+  assert.deepEqual(room.fahh('human-2', 90000), { error: 'host' });
+  assert.deepEqual(room.fahh('human-0', 90000), { seat: 0 });
+  assert.deepEqual(room.fahh('stranger', 99000), { error: 'seat' });
+  delete room.state.settings.fahhAll; // tables saved by an older version
+  assert.deepEqual(room.fahh('human-2', 99000), { seat: 2 });
+});
+
+test('nicknames at the end of the game', () => {
+  const r = (bid, tricks) => ({ bid, tricks, delta: scoreRound(bid, tricks) });
+  const total = (history) => history[0].map((_, i) => history.reduce((s, round) => s + round[i].delta, 0));
+  const game = [
+    [r(1, 1), r(0, 0), r(1, 0), r(0, 0)],
+    [r(1, 1), r(2, 2), r(2, 0), r(2, 0)],
+    [r(1, 1), r(1, 3), r(2, 1), r(0, 2)],
+  ];
+  const a = awards(game, total(game)); // 90, 40, -40, -20
+  assert.deepEqual(a.seer, [0]);
+  assert.deepEqual(a.king, { seat: 1, value: 40, round: 2 });
+  assert.deepEqual(a.dreamer, { seat: 2, value: 4 });
+  assert.deepEqual(a.lion, [2]);
+  const equal = [[r(0, 0), r(0, 0)]];
+  assert.deepEqual(awards(equal, [20, 20]), { seer: [0, 1], king: { seat: 0, value: 20, round: 1 }, dreamer: null, lion: [] });
 });
 
 test('names are cleaned', () => {
