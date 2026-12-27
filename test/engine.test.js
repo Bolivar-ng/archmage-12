@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildDeck, deckSize, foolCard, leadSuit, legalCards, mageCard, maxRounds, numberCard,
-  scoreRound, shuffle, winningIndex,
+  RANK_LABELS, buildDeck, deckSize, foolCard, leadSuit, legalCards, mageCard, maxRounds, numberCard,
+  rankLabel, scoreRound, shuffle, winningIndex,
 } from '../public/shared/engine.js';
 
 const [SPADE, HEART, CLUB, MOON] = [0, 1, 3, 5];
@@ -53,6 +53,19 @@ test('who wins the trick', () => {
   assert.equal(win([], F(0), n(SPADE, 1), n(HEART, 13)), 1, 'Fool never beats a number');
   assert.equal(win([HEART, MOON], n(HEART, 4), n(MOON, 9), n(CLUB, 13)), 1, 'two trumps: higher number');
   assert.equal(win([HEART, MOON], n(CLUB, 2), n(MOON, 9), n(HEART, 9)), 1, 'two trumps, same number: first played');
+});
+
+test('the Ace is the highest card of its suit, the 2 the lowest', () => {
+  const card = (suit, label) => n(suit, RANK_LABELS.indexOf(label) + 1);
+  const win = (trumps, ...cards) => winningIndex(trick(...cards), trumps);
+  assert.equal(rankLabel(card(CLUB, 'A')), 'A');
+  for (const label of ['2', '10', 'J', 'Q', 'K']) {
+    assert.equal(win([], card(CLUB, label), card(CLUB, 'A')), 1, `A beats ${label}`);
+    assert.equal(win([CLUB], card(CLUB, 'A'), card(CLUB, label)), 0, `trump A beats ${label}`);
+  }
+  assert.equal(win([HEART], card(CLUB, 'A'), card(HEART, '2')), 1, 'small trump beats an Ace');
+  assert.equal(win([HEART], card(HEART, 'A'), M(0)), 1, 'Wizard beats the trump Ace');
+  assert.equal(win([], card(CLUB, '2'), card(HEART, 'A')), 0, 'Ace of another suit loses');
 });
 
 test('scores', () => {

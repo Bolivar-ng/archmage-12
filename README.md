@@ -24,13 +24,13 @@ The host has a red **Fahh** button: everybody hears the family's own recording a
 
 - In round 1 everyone gets one card, in round 2 two cards, and so on.
 - **Bids are simultaneous and secret.** They are revealed together when the last player has bid.
-- Follow the suit that was led if you can. The highest card of that suit wins (A is lowest, K highest); trump beats it. No suit is stronger than another.
+- Follow the suit that was led if you can. The highest card of that suit wins (2 is lowest, Ace highest); trump beats it. No suit is stronger than another.
 - **Wizard (blue W):** always wins (the first one played, if there are several). **Fool:** always loses. Both may be played at any time.
 - **Trump** is the suit of the card turned up after dealing. Fool: no trump. Wizard: the dealer chooses. No card left: no trump.
 - **Points:** exact bid, 20 + 10 per trick. Otherwise, −10 per trick of difference.
 - There is no turn timer. The table waits for everyone.
 
-| Players | Suits (A–K) | Wizards | Fools | Cards | Most rounds |
+| Players | Suits (2–A) | Wizards | Fools | Cards | Most rounds |
 |---|---|---|---|---|---|
 | 8 | 6 | 6 | 6 | 90 | 11 |
 | 9 | 7 | 7 | 7 | 105 | 11 |

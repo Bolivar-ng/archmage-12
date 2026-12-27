@@ -1,6 +1,6 @@
 /** Screens: start, lobby, table. Dialogs: scores, menu, rules. */
 import { AVATARS, cleanName } from '../shared/room.js';
-import { foolCard, mageCard, maxRounds, numberCard, SUITS } from '../shared/engine.js';
+import { foolCard, mageCard, maxRounds, numberCard, RANK_LABELS, SUITS } from '../shared/engine.js';
 import { h, store, toast, calm } from './dom.js';
 import { LANGUAGES, lang, setLang, t } from './i18n.js';
 import { OnlineSession, PracticeSession, createRoom } from './session.js';
@@ -420,6 +420,7 @@ function showOrder() {
     if (extra) el.classList.add(extra);
     return el;
   };
+  const named = (suit, label, extra) => mini(numberCard(suit, RANK_LABELS.indexOf(label) + 1), extra);
   const row = (cards, title, text) => h('li', {}, h('div', { class: 'cards' }, cards), h('div', {}, h('strong', {}, title), h('small', {}, text)));
   const trumps = view?.trumps ?? [];
   const now = trumps.length ? t('orderNow', { suit: trumps.map((s) => t(SUITS[s])).join(' + ') }) : '';
@@ -428,17 +429,17 @@ function showOrder() {
     h('p', {}, h('strong', {}, t('orderEqual')), ' ', t('orderEqualWhy')),
     h('ol', { class: 'ladder' },
       row([mini(mageCard(0))], t('mage'), t('orderMage')),
-      row(shown.map((s) => mini(numberCard(s, 2))), t('trump'), [t('orderTrump'), now && ` ${now}`]),
-      row([mini(numberCard(STAR, 5))], t('orderLed'), t('orderLedWhy')),
-      row([mini(numberCard(MOON, 13))], t('orderOther'), t('orderOtherWhy')),
+      row(shown.map((s) => named(s, '2')), t('trump'), [t('orderTrump'), now && ` ${now}`]),
+      row([named(STAR, '5')], t('orderLed'), t('orderLedWhy')),
+      row([named(MOON, 'A')], t('orderOther'), t('orderOtherWhy')),
       row([mini(foolCard(0))], t('fool'), t('orderFool'))),
     h('h3', {}, t('orderSame')),
     h('div', { class: 'cards run' }, Array.from({ length: 13 }, (_, i) => mini(numberCard(STAR, i + 1)))),
     h('p', { class: 'hint' }, t('orderSameWhy')),
     h('h3', {}, t('orderEx')),
-    h('div', { class: 'cards example' }, mini(numberCard(STAR, 5), 'yes'), mini(numberCard(MOON, 13), 'no'), mini(numberCard(STAR, 3), 'no')),
+    h('div', { class: 'cards example' }, named(STAR, '5', 'yes'), named(MOON, 'A', 'no'), named(STAR, '3', 'no')),
     h('p', { class: 'hint' }, t('orderEx1')),
-    h('div', { class: 'cards example' }, mini(numberCard(STAR, 5), 'no'), mini(numberCard(MOON, 13), 'no'), mini(numberCard(HEART, 2), 'yes')),
+    h('div', { class: 'cards example' }, named(STAR, '5', 'no'), named(MOON, 'A', 'no'), named(HEART, '2', 'yes')),
     h('p', { class: 'hint' }, t('orderEx2')));
 }
 

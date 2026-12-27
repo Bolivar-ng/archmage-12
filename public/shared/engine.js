@@ -18,9 +18,12 @@ export const isMage = (c) => c >= MAGE && c < FOOL;
 export const isFool = (c) => c >= FOOL;
 export const isNumber = (c) => c < MAGE;
 export const suitOf = (c) => (isNumber(c) ? Math.floor(c / RANKS) : -1);
+/** Strength within a suit: 1 (the 2) to 13 (the Ace). 0 for Wizards and Fools. */
 export const rankOf = (c) => (isNumber(c) ? (c % RANKS) + 1 : 0);
-/** What is printed on the card: A is the lowest (1), K the highest (13). */
-export const rankLabel = (c) => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[rankOf(c)] ?? String(rankOf(c) || ''));
+/** What is printed on the cards of one suit, weakest first. The Ace is the highest. */
+export const RANK_LABELS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+export const rankLabel = (c) => RANK_LABELS[rankOf(c) - 1] ?? '';
+/** `rank` is the strength from 1 to 13, not the printed number. */
 export const numberCard = (suit, rank) => suit * RANKS + rank - 1;
 export const mageCard = (i) => MAGE + i;
 export const foolCard = (i) => FOOL + i;

@@ -24,13 +24,13 @@ Der Host hat einen roten Knopf **Fahh**: Alle hören die Aufnahme der Familie un
 
 - In Runde 1 bekommen alle eine Karte, in Runde 2 zwei Karten und so weiter.
 - **Angesagt wird gleichzeitig und geheim.** Aufgedeckt wird, sobald die letzte Ansage da ist.
-- Die geforderte Farbe muss bedient werden, wenn möglich. Die höchste Karte dieser Farbe gewinnt (A ist die niedrigste, K die höchste), Trumpf schlägt sie. Keine Farbe ist stärker als eine andere.
+- Die geforderte Farbe muss bedient werden, wenn möglich. Die höchste Karte dieser Farbe gewinnt (2 ist die niedrigste, Ass die höchste), Trumpf schlägt sie. Keine Farbe ist stärker als eine andere.
 - **Wizard (blaues W):** gewinnt immer (bei mehreren der zuerst gespielte). **Narr:** verliert immer. Beide dürfen jederzeit gespielt werden.
 - **Trumpf** ist die Farbe der Karte, die nach dem Austeilen aufgedeckt wird. Narr: kein Trumpf. Wizard: Wer gegeben hat, wählt. Keine Karte übrig: kein Trumpf.
 - **Punkte:** genau getroffen 20 + 10 pro Stich, sonst −10 pro Stich Abweichung.
 - Es gibt keine Zeitbegrenzung. Der Tisch wartet auf alle.
 
-| Personen | Farben (A–K) | Wizards | Narren | Karten | Höchstens Runden |
+| Personen | Farben (2–A) | Wizards | Narren | Karten | Höchstens Runden |
 |---|---|---|---|---|---|
 | 8 | 6 | 6 | 6 | 90 | 11 |
 | 9 | 7 | 7 | 7 | 105 | 11 |
