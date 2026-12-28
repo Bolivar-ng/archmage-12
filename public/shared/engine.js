@@ -9,7 +9,9 @@
  */
 export const RANKS = 13;
 export const SUITS = ['spade', 'heart', 'diamond', 'club', 'star', 'moon', 'sun', 'crown'];
-export const MIN_PLAYERS = 8;
+export const MIN_PLAYERS = 2;
+/** Longer hands would not fit on a phone. */
+export const MAX_HAND = 12;
 export const MAX_PLAYERS = 12;
 const MAGE = 104;
 const FOOL = 112;
@@ -30,12 +32,14 @@ export const foolCard = (i) => FOOL + i;
 
 /** Number of suits (and also of Mages and of Fools) for a table size. */
 export function suitCount(players) {
+  if (players <= 6) return 4;
+  if (players === 7) return 5;
   if (players <= 8) return 6;
   return players <= 10 ? 7 : 8;
 }
 
 export const deckSize = (players) => suitCount(players) * (RANKS + 2);
-export const maxRounds = (players) => Math.floor(deckSize(players) / players);
+export const maxRounds = (players) => Math.min(MAX_HAND, Math.floor(deckSize(players) / players));
 
 export function buildDeck(players) {
   const n = suitCount(players);

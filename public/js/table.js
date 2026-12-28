@@ -10,7 +10,9 @@ import { play as sound } from './sound.js';
 import { t } from './i18n.js';
 
 /** Opponents on the left, top and right, by number of opponents. */
-const SPLIT = { 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3], 10: [4, 2, 4], 11: [4, 3, 4] };
+const SPLIT = {
+  1: [0, 1, 0], 2: [1, 0, 1], 3: [1, 1, 1], 4: [1, 2, 1], 5: [1, 3, 1], 6: [2, 2, 2],
+  7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3], 10: [4, 2, 4], 11: [4, 3, 4] };
 
 const names = (list) => (list.length > 3
   ? t('more', { names: list.slice(0, 2).join(', '), n: list.length - 2 })
@@ -388,9 +390,11 @@ export class Table {
     const n = v.seats.length;
     const [left, top] = SPLIT[n - 1];
     const wide = Math.min(W, 900);
-    const seatW = Math.max(58, Math.min(96, wide * 0.172));
-    const rows = Math.max(left, SPLIT[n - 1][2]);
-    const cardEm = Math.max(6.4, Math.min(15, wide / 46, (H - 30) / (rows * 6 + 4)));
+    const few = n <= 5; // room for bigger cards and names
+    this.felt.classList.toggle('few', few);
+    const seatW = Math.max(58, Math.min(few ? 120 : 96, wide * (few ? 0.205 : 0.172)));
+    const rows = Math.max(left, SPLIT[n - 1][2], few && top > 1 ? 4 : 3);
+    const cardEm = Math.max(6.4, Math.min(15, wide / (few ? 29 : n <= 7 ? 36 : 46), (H - 30) / (rows * 6 + 4)));
     const cw = cardEm * 4;
     const ch = cardEm * 5.8;
     const seatH = this.seatEls.find(Boolean)?.el.offsetHeight ?? 52;

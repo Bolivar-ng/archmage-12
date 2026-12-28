@@ -84,7 +84,7 @@ for (let i = 0; i < players; i++) {
   await new Promise((r) => { setTimeout(r, 40); });
 }
 await new Promise((r) => { setTimeout(r, 500); });
-phones[0].send({ t: 'settings', players, rounds });
+phones[0].send({ t: 'settings', rounds });
 phones[0].send({ t: 'start' });
 const chaos = setInterval(() => pick(phones.slice(1)).drop(), 1500);
 const watch = setInterval(() => {

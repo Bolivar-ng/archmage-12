@@ -1,6 +1,6 @@
 # Archmage 12
 
-Ein Online-Kartenspiel für **8 bis 12 Personen**, alle am eigenen Handy. Sage genau voraus, wie viele Stiche du machst, und versuche dann, recht zu behalten.
+Ein Online-Kartenspiel für **2 bis 12 Personen**, alle am eigenen Handy. Sage genau voraus, wie viele Stiche du machst, und versuche dann, recht zu behalten.
 
 *[English version](README.md)*
 
@@ -8,13 +8,15 @@ Ein Online-Kartenspiel für **8 bis 12 Personen**, alle am eigenen Handy. Sage g
 
 ## Warum
 
-Bei Stich-Vorhersagespielen ist meist bei sechs Personen Schluss. Unsere Familie ist größer, und wir wollten an Silvester zusammen spielen. Deshalb hat diese Version mehr Karten, acht Farben und einen Tisch, an dem zwölf Leute auf einen kleinen Bildschirm passen.
+Bei Stich-Vorhersagespielen ist meist bei sechs Personen Schluss. Unsere Familie ist größer, und wir wollten an Silvester zusammen spielen. Deshalb hat diese Version mehr Karten, acht Farben und einen Tisch, an dem zwölf Leute auf einen kleinen Bildschirm passen. Nach den ersten Testspielen wollten auch kleine Gruppen spielen, deshalb geht es jetzt ab zwei Personen los.
 
 ## Spielen
 
 1. Link öffnen, Namen eingeben, **Tisch eröffnen** wählen.
 2. Einladungslink senden oder den QR-Code scannen lassen.
-3. Anzahl der Personen und Runden wählen, dann **Spiel starten**. Bots besetzen freie Plätze.
+3. Anzahl der Runden wählen, dann **Spiel starten**. Es spielen nur die Personen am Tisch, außer man fügt Bots hinzu.
+
+Alle am Tisch können andere einladen, nicht nur der Host.
 
 Keine Installation, kein Konto. Das Spiel gibt es auf Englisch, Französisch und Deutsch. Allein kann man gegen Bots üben.
 
@@ -34,6 +36,9 @@ Am Ende gibt es ein Podium und Spitznamen: Platz eins ist **das Orakel**, die be
 
 | Personen | Farben (2–A) | Wizards | Narren | Karten | Höchstens Runden |
 |---|---|---|---|---|---|
+| 2–5 | 4 | 4 | 4 | 60 | 12 |
+| 6 | 4 | 4 | 4 | 60 | 10 |
+| 7 | 5 | 5 | 5 | 75 | 10 |
 | 8 | 6 | 6 | 6 | 90 | 11 |
 | 9 | 7 | 7 | 7 | 105 | 11 |
 | 10 | 7 | 7 | 7 | 105 | 10 |

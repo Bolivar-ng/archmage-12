@@ -279,7 +279,7 @@ function stepper(label, hint, value, min, max, change) {
 
 function showLobby(v) {
   const host = v.host === v.you;
-  const { players, rounds, doubleTrump } = v.settings;
+  const { players, rounds, doubleTrump, bots } = v.settings;
   const empty = players - v.seats.length;
   const set = (patch) => (host ? send({ t: 'settings', ...patch }) : null);
   const scroll = document.querySelector('.lobby')?.scrollTop ?? 0;
@@ -292,21 +292,24 @@ function showLobby(v) {
     online && h('section', { class: 'invite' },
       h('div', { class: 'bigcode' }, v.code),
       h('button', { class: 'primary', onclick: invite }, t('invite')),
+      h('p', { class: 'hint' }, t('inviteAll')),
       h('details', { open: showLobby.qr, ontoggle: (e) => { showLobby.qr = e.target.open; } }, h('summary', {}, t('scan')), qr(inviteLink()))),
     h('section', {},
-      h('h2', {}, `${t('atTable')} (${v.seats.length}/${players})`),
+      h('h2', {}, `${t('atTable')} (${bots ? `${v.seats.length}/${players}` : v.seats.length})`),
       h('ul', { class: 'people' }, v.seats.map((p, i) => h('li', { class: p.online ? '' : 'away' },
         h('span', { class: 'avatar' }, p.avatar), h('span', { class: 'name' }, p.name),
         i === v.host && h('small', {}, t('host')), i === v.you && i !== v.host && h('small', {}, t('you')), !p.online && h('small', {}, t('away')),
         host && i !== v.you && h('button', { class: 'link', 'aria-label': `${t('remove')} ${p.name}`, onclick: () => send({ t: 'kick', seat: i }) }, '✕')))),
-      h('p', { class: 'hint' }, empty > 1 ? t('botsFill', { n: empty }) : empty === 1 ? t('botFill1') : t('tableFull'))),
+      h('p', { class: 'hint' }, !bots && v.seats.length < 2 ? t('alone') : bots && empty > 1 ? t('botsFill', { n: empty }) : bots && empty === 1 ? t('botFill1') : t('justUs'))),
     h('section', { class: 'settings' },
-      stepper(t('players'), null, players, Math.max(8, v.seats.length), 12, host && ((n) => set({ players: n }))),
+      online && h('label', { class: 'setting' }, h('div', {}, h('strong', {}, t('bots')), h('small', {}, t('botsHint'))),
+        checkbox(!!bots, !host, (on) => set({ bots: on }))),
+      bots && stepper(t('players'), null, players, Math.max(2, v.seats.length), 12, host && ((n) => set({ players: n }))),
       stepper(t('rounds'), t('roundsHint', { min: minutes(v.settings) }), rounds, 1, maxRounds(players), host && ((n) => set({ rounds: n }))),
       players >= 11 && h('label', { class: 'setting' }, h('div', {}, h('strong', {}, t('double')), h('small', {}, t('doubleHint'))),
         checkbox(doubleTrump, !host, (on) => set({ doubleTrump: on })))),
     h('footer', { class: 'go' }, host
-      ? h('button', { class: 'primary', onclick: () => send({ t: 'start' }) }, t('start'))
+      ? h('button', { class: 'primary', disabled: !bots && v.seats.length < 2, onclick: () => send({ t: 'start' }) }, t('start'))
       : h('p', {}, t('waitHost', { name: v.seats[v.host]?.name }))));
   app.replaceChildren(root);
   root.scrollTop = scroll;
@@ -396,7 +399,7 @@ function podium(v, order) {
     h('strong', {}, p.name),
     p.rank === 1 && h('em', {}, t('alias', { name: t('seer') })),
     h('div', { class: 'block' }, h('b', {}, String(p.rank)), h('span', {}, number(p.score))));
-  return h('div', { class: 'podium' }, [order[1], order[0], order[2]].map(step));
+  return h('div', { class: 'podium' }, [order[1], order[0], order[2]].filter(Boolean).map(step));
 }
 
 /** Nicknames below the podium; last place stands out in red. */

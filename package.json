@@ -2,7 +2,7 @@
   "name": "archmage-12",
   "version": "1.0.0",
   "private": true,
-  "description": "Online trick-taking card game for 8 to 12 players on their phones",
+  "description": "Online trick-taking card game for 2 to 12 players on their phones",
   "type": "module",
   "license": "MIT",
   "engines": {

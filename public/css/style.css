@@ -211,7 +211,7 @@ summary { cursor: pointer; padding: 10px; color: var(--mist); font-size: 15px; }
 .tail { position: absolute; z-index: 3; height: 12px; margin-top: -6px; border-radius: 6px; transform-origin: 0 50%; pointer-events: none; background: linear-gradient(90deg, #ffd76a00, #ffd76a 75%, #fff6d8); }
 
 /* ---------- end of the game ---------- */
-.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: end; padding-top: 4px; }
+.podium { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc((100% - 12px) / 3)); justify-content: center; gap: 6px; align-items: end; padding-top: 4px; }
 .step { display: grid; justify-items: center; text-align: center; line-height: 1.15; min-width: 0; }
 .step .face3 { font-size: 34px; line-height: 1.2; }
 .step.place1 .face3 { font-size: 48px; }
@@ -303,6 +303,10 @@ dialog > .fahhbtn { position: absolute; right: 62px; top: 11px; }
   100% { transform: scale(1.22) rotate(-7deg); }
 }
 @keyframes fahh-letter { from { opacity: 0; transform: scale(2.6); } }
+
+.few .seat .avatar { font-size: 29px; }
+.few .seat .name { font-size: 14px; }
+.few .chip { font-size: 17px; min-width: 34px; }
 
 @media (min-width: 700px) {
   .seat .name { font-size: 14px; }

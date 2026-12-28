@@ -40,7 +40,7 @@ export class Room {
   static create(code) {
     return {
       v: 1, code, phase: 'lobby', nextAt: null, host: null, seats: [],
-      settings: { players: 8, rounds: 6, doubleTrump: false, fahhAll: true },
+      settings: { players: MIN_PLAYERS, rounds: 6, doubleTrump: false, fahhAll: true, bots: false },
     };
   }
 
@@ -89,7 +89,7 @@ export class Room {
       id, name: this.uniqueName(clean), avatar: this.freeAvatar(avatar), online: true, bot: false,
     });
     s.host ??= id;
-    this.setPlayers(Math.max(s.settings.players, s.seats.length));
+    this.countPlayers();
     return null;
   }
 
@@ -126,6 +126,13 @@ export class Room {
   }
 
   anyoneOnline() { return this.state.seats.some((p) => p.id && p.online); }
+
+  /** Without bots the table is exactly as big as the group. With bots it is at least that big. */
+  countPlayers() {
+    const { seats, settings } = this.state;
+    const people = Math.max(MIN_PLAYERS, seats.length);
+    this.setPlayers(settings.bots ? Math.max(people, settings.players) : people);
+  }
 
   setPlayers(n) {
     const { settings } = this.state;
@@ -171,6 +178,7 @@ export class Room {
         if (!isHost) return 'host';
         if (s.phase !== 'lobby' || !isInt(msg.seat, 0, s.seats.length - 1) || msg.seat === seat) return 'invalid';
         s.seats.splice(msg.seat, 1);
+        this.countPlayers();
         return null;
       default: return 'invalid';
     }
@@ -197,8 +205,14 @@ export class Room {
   settings(msg) {
     const s = this.state;
     if (s.phase !== 'lobby') return 'invalid';
+    if (msg.bots !== undefined) {
+      const on = msg.bots === true;
+      if (on && !s.settings.bots) s.settings.players = Math.min(MAX_PLAYERS, Math.max(4, s.seats.length + 1));
+      s.settings.bots = on;
+      this.countPlayers();
+    }
     if (msg.players !== undefined) {
-      if (!isInt(msg.players, Math.max(MIN_PLAYERS, s.seats.length), MAX_PLAYERS)) return 'invalid';
+      if (!s.settings.bots || !isInt(msg.players, Math.max(MIN_PLAYERS, s.seats.length), MAX_PLAYERS)) return 'invalid';
       this.setPlayers(msg.players);
     }
     if (msg.rounds !== undefined) {
@@ -214,8 +228,10 @@ export class Room {
   leave(seat, now) {
     const s = this.state;
     const p = s.seats[seat];
-    if (s.phase === 'lobby') s.seats.splice(seat, 1);
-    else Object.assign(p, { id: null, online: false, bot: true });
+    if (s.phase === 'lobby') {
+      s.seats.splice(seat, 1);
+      this.countPlayers();
+    } else Object.assign(p, { id: null, online: false, bot: true });
     if (this.seatOf(s.host) < 0) s.host = s.seats.find((q) => q.id && q.online)?.id ?? s.seats.find((q) => q.id)?.id ?? null;
     this.schedule(now);
     return null;
@@ -226,6 +242,8 @@ export class Room {
   start(now) {
     const s = this.state;
     if (s.phase !== 'lobby') return 'invalid';
+    if (s.seats.length < MIN_PLAYERS && !s.settings.bots) return 'alone';
+    this.countPlayers();
     const names = shuffle(BOT_NAMES.slice(), this.randInt);
     while (s.seats.length < s.settings.players) {
       s.seats.push({
@@ -345,6 +363,7 @@ export class Room {
     const { settings, host, code } = s;
     this.state = { ...Room.create(code), settings, seats, host };
     if (this.seatOf(host) < 0) this.state.host = seats[0]?.id ?? null;
+    this.countPlayers();
     return null;
   }
 

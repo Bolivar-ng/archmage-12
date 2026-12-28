@@ -1,6 +1,6 @@
 # Archmage 12
 
-An online card game for **8 to 12 players**, each on their own phone. Guess exactly how many tricks you will win, then try to be right.
+An online card game for **2 to 12 players**, each on their own phone. Guess exactly how many tricks you will win, then try to be right.
 
 *[Deutsche Version](README.de.md)*
 
@@ -8,13 +8,15 @@ An online card game for **8 to 12 players**, each on their own phone. Guess exac
 
 ## Why
 
-Trick-prediction card games usually stop at six players. Our family is bigger than that, and we wanted to play together on New Year's Eve. So this version has a larger deck, eight suits and a table made for twelve people on a small screen.
+Trick-prediction card games usually stop at six players. Our family is bigger than that, and we wanted to play together on New Year's Eve. So this version has a larger deck, eight suits and a table made for twelve people on a small screen. After the first test games, small groups wanted to play too, so it now starts at two.
 
 ## Play
 
 1. Open the link, enter your name, choose **Create a table**.
 2. Send the invite link, or let the others scan the QR code.
-3. Choose the number of players and rounds, then **Start the game**. Bots fill empty seats.
+3. Choose the number of rounds, then **Start the game**. Only the people at the table play, unless you add bots.
+
+Everyone at the table can invite others, not only the host.
 
 Nothing to install, no account. The game speaks English, French and German. You can also practise alone against bots.
 
@@ -34,6 +36,9 @@ At the end there is a podium, and nicknames: the winner is **the Seer**, the bes
 
 | Players | Suits (2–A) | Wizards | Fools | Cards | Most rounds |
 |---|---|---|---|---|---|
+| 2–5 | 4 | 4 | 4 | 60 | 12 |
+| 6 | 4 | 4 | 4 | 60 | 10 |
+| 7 | 5 | 5 | 5 | 75 | 10 |
 | 8 | 6 | 6 | 6 | 90 | 11 |
 | 9 | 7 | 7 | 7 | 105 | 11 |
 | 10 | 7 | 7 | 7 | 105 | 10 |

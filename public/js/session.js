@@ -122,6 +122,7 @@ export class PracticeSession {
     this.practice = true;
     this.room = new Room(Room.create('SOLO'));
     this.room.join('me', me.name, me.avatar, Date.now());
+    this.room.handle('me', { t: 'settings', bots: true, players: 6 }, Date.now());
     queueMicrotask(() => this.publish());
   }
 

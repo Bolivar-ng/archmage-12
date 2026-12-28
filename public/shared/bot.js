@@ -5,11 +5,12 @@ import { deckSize, isFool, isMage, legalCards, rankOf, suitOf, winningIndex, SUI
 function strength(card, trumps, players, cards) {
   if (isFool(card)) return 0;
   const inPlay = (cards * players) / deckSize(players); // share of the deck that was dealt
+  const small = Math.max(0, (8 - players) / 6); // with few opponents, middle cards win too
   if (isMage(card)) return 0.95 - 0.3 * inPlay;
   const r = rankOf(card) / 13;
-  if (trumps.includes(suitOf(card))) return (0.1 + 0.75 * r ** 2) * (1 - 0.4 * inPlay);
+  if (trumps.includes(suitOf(card))) return Math.min(0.97, (0.1 + 0.4 * small + 0.75 * r ** 2) * (1 - 0.4 * inPlay));
   // The more players and the longer the round, the more likely someone beats or trumps it.
-  return Math.max(0, r ** 9 * (cards <= 2 ? 0.35 : 0.5) * (8 / players));
+  return r ** Math.min(9, players + 1) * Math.min(0.8, (cards <= 2 ? 0.35 : 0.5) * (8 / players));
 }
 
 export function botBid(hand, trumps, players) {

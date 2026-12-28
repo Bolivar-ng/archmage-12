@@ -19,7 +19,7 @@ function table({ humans = 1, players = 8, rounds, doubleTrump = false, seed = 1 
   const rand = seeded(seed);
   const room = new Room(Room.create('TEST'), { randInt: rand });
   for (let i = 0; i < humans; i++) assert.equal(room.join(`human-${i}`, `P${i}`, null, 0), null);
-  assert.equal(room.handle('human-0', { t: 'settings', players }, 0), null);
+  assert.equal(room.handle('human-0', { t: 'settings', bots: true, players }, 0), null);
   assert.equal(room.handle('human-0', { t: 'settings', rounds: rounds ?? maxRounds(players), doubleTrump }, 0), null);
   return { room, rand };
 }
@@ -38,7 +38,7 @@ function playOut({ room, rand }, onStep = () => {}) {
     } else if (s.phase === 'roundEnd') {
       assert.equal(room.handle('human-0', { t: 'next' }, now), null);
     } else if (s.phase === 'trump') {
-      assert.equal(room.handle(s.seats[s.dealer].id, { t: 'trump', suit: rand(6) }, now), null);
+      assert.equal(room.handle(s.seats[s.dealer].id, { t: 'trump', suit: rand(4) }, now), null);
     } else if (s.phase === 'bidding') {
       const p = s.seats.find((q) => q.bid === null);
       assert.equal(room.handle(p.id, { t: 'bid', n: rand(s.round + 1) }, now), null);
@@ -52,7 +52,7 @@ function playOut({ room, rand }, onStep = () => {}) {
 }
 
 test('complete games for every table size, all invariants hold', () => {
-  for (let players = 8; players <= 12; players++) {
+  for (let players = 2; players <= 12; players++) {
     for (let seed = 1; seed <= 25; seed++) {
       const humans = 1 + (seed % players);
       const t = table({ humans, players, seed: seed * 100 + players, doubleTrump: players > 10 && seed % 2 === 0 });
@@ -221,6 +221,33 @@ test('nicknames at the end of the game', () => {
   assert.deepEqual(awards(equal, [20, 20]), { seer: [0, 1], king: { seat: 0, value: 20, round: 1 }, dreamer: null, lion: [] });
 });
 
+test('small groups play without bots', () => {
+  const room = new Room(Room.create('TEST'));
+  room.join('a', 'A', null, 0);
+  assert.equal(room.handle('a', { t: 'start' }, 0), 'alone');
+  assert.equal(room.handle('a', { t: 'settings', players: 5 }, 0), 'invalid', 'size follows the people');
+  room.join('b', 'B', null, 0);
+  assert.equal(room.handle('a', { t: 'settings', rounds: 12 }, 0), null);
+  assert.equal(room.handle('a', { t: 'start' }, 0), null);
+  assert.equal(room.state.seats.length, 2);
+  assert.ok(room.state.seats.every((p) => !p.bot));
+});
+
+test('bots can be added and removed in the lobby', () => {
+  const room = new Room(Room.create('TEST'));
+  room.join('a', 'A', null, 0);
+  room.handle('a', { t: 'settings', bots: true }, 0);
+  assert.equal(room.state.settings.players, 4);
+  room.handle('a', { t: 'settings', players: 12, doubleTrump: true }, 0);
+  room.handle('a', { t: 'settings', bots: false }, 0);
+  assert.equal(room.state.settings.players, 2);
+  assert.equal(room.state.settings.doubleTrump, false);
+  for (const id of ['b', 'c', 'd']) room.join(id, id, null, 0);
+  assert.equal(room.state.settings.players, 4);
+  room.handle('d', { t: 'leave' }, 0);
+  assert.equal(room.state.settings.players, 3);
+});
+
 test('names are cleaned', () => {
   assert.equal(cleanName('  Ma\u202Erie\n  Jo '), 'Marie Jo');
   assert.equal(cleanName('x'.repeat(50)).length, 12);
@@ -232,7 +259,7 @@ test('bots bid sensibly and hit their target often enough', () => {
   let total = 0;
   let bids = 0;
   let tricks = 0;
-  for (const players of [8, 10, 12]) {
+  for (const players of (process.env.SIZE ? [+process.env.SIZE] : [2, 4, 6, 8, 10, 12])) {
     for (let seed = 1; seed <= 30; seed++) {
       const end = playOut(table({ players, seed }));
       for (const round of end.history) {

@@ -12,7 +12,7 @@ const F = foolCard;
 const trick = (...cards) => cards.map((card, seat) => ({ seat, card }));
 
 test('deck size and number of rounds per table size', () => {
-  const expected = { 8: [90, 11], 9: [105, 11], 10: [105, 10], 11: [120, 10], 12: [120, 10] };
+  const expected = { 2: [60, 12], 3: [60, 12], 4: [60, 12], 5: [60, 12], 6: [60, 10], 7: [75, 10], 8: [90, 11], 9: [105, 11], 10: [105, 10], 11: [120, 10], 12: [120, 10] };
   for (const [players, [size, rounds]] of Object.entries(expected)) {
     const deck = buildDeck(+players);
     assert.equal(deck.length, size);
